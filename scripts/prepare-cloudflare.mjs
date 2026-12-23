@@ -35,6 +35,17 @@ function copy(path) {
 for (const file of required) copy(file);
 copy('assets');
 for (const path of ['favicon.ico','404.html','manifest.webmanifest','apple-touch-icon.png']) copy(path);
+// Double protection : la copie générée porte aussi une directive HTML noindex.
+for (const file of [...required.filter(path => path.endsWith('.html')), '404.html']) {
+  const target = join(output, file);
+  if (!existsSync(target)) continue;
+  const html = readFileSync(target, 'utf8');
+  const robotsMeta = /<meta\b(?=[^>]*\bname\s*=\s*(?:"robots"|'robots'|robots(?=[\s/>])))[^>]*>/gi;
+  const head = /<head\b[^>]*>/i;
+  if (!head.test(html)) throw new Error('En-tête HTML absent : ' + file);
+  const updated = html.replace(robotsMeta, '').replace(head, match => match + '\n<meta name="robots" content="noindex, nofollow">');
+  writeFileSync(target, updated);
+}
 // Cette branche ne doit pas être indexée par les moteurs de recherche.
 writeFileSync(join(output, '_headers'), '/*\n  X-Robots-Tag: noindex, nofollow\n');
 writeFileSync(join(output, 'robots.txt'), 'User-agent: *\nAllow: /\n');
