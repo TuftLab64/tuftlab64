@@ -1,0 +1,12 @@
+{
+  "name": "tuftlab-preparation",
+  "compatibility_date": "2026-12-23",
+  "workers_dev": true,
+  "build": {
+    "command": "node scripts/prepare-cloudflare.mjs"
+  },
+  "assets": {
+    "directory": "./cloudflare-public",
+    "html_handling": "auto-trailing-slash"
+  }
+}
